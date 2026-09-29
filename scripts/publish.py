@@ -2043,10 +2043,12 @@ CI_VERIFY_POLL_SEC = 20
 # Runs only on push, so they can never appear on a PR and must not be waited for
 # as if they were gates.
 CI_VERIFY_IGNORE = {"notify", "release"}
-# "Socket Security: Project Report" (a Socket GitHub App, not an in-tree
-# workflow — verified absent from .github/workflows/ on 2026-09-29) is
-# deliberately NOT ignored: a supply-chain scanner failure is actionable, so
-# it gates the release verdict.
+# External supply-chain scanners gate — a failure there is actionable.
+# Current instance: "Socket Security: Project Report" (a Socket GitHub App,
+# not an in-tree workflow — absent from .github/workflows/ when checked
+# 2026-09-29). The NAME belongs to Socket, not this repo: if Socket renames
+# its check, this instance mutes silently while the decision above still
+# holds.
 
 
 def stage_verify_ci(root: Path, new_ver: str, dry_run: bool) -> int:
@@ -2117,11 +2119,11 @@ def stage_verify_ci(root: Path, new_ver: str, dry_run: bool) -> int:
         # run yields wait → timeout "NOT verified green" (exit 1) — a delayed
         # not-green, never a false green. (`startup_failure`/`timed_out` stay
         # in the failed set: each is a check that genuinely could not pass.
-        # `stale` stays too, but for a different reason: GitHub marks a run
-        # stale when the branch MOVED under it — the run examined the OLD code
-        # and its verdict was voided for the new commit. Keeping it failed is
-        # fail-closed on an invalidated run: this commit was never verdict-ed,
-        # so the honest outcomes are wait or timeout, never a false green.)
+        # `stale` stays too — GitHub's own docs define it as "marked stale by
+        # GitHub because it took too long" (github/docs,
+        # pull-requests/reference/status-checks.md), i.e. an externally-voided
+        # verdict rather than a judged one; fail-closed is the only honest
+        # reading, and only GitHub may set it — a caller cannot.)
         failed = [
             r for r in gating
             if r.get("status") == "completed"
