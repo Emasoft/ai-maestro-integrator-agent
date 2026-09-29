@@ -2043,6 +2043,10 @@ CI_VERIFY_POLL_SEC = 20
 # Runs only on push, so they can never appear on a PR and must not be waited for
 # as if they were gates.
 CI_VERIFY_IGNORE = {"notify", "release"}
+# "Socket Security: Project Report" (a Socket GitHub App, not an in-tree
+# workflow — verified absent from .github/workflows/ on 2026-09-29) is
+# deliberately NOT ignored: a supply-chain scanner failure is actionable, so
+# it gates the release verdict.
 
 
 def stage_verify_ci(root: Path, new_ver: str, dry_run: bool) -> int:
@@ -2111,9 +2115,13 @@ def stage_verify_ci(root: Path, new_ver: str, dry_run: bool) -> int:
         # superseding made its lanes cancelled) says nothing about THIS
         # release. Fail-safe property: a user cancelling a genuinely failing
         # run yields wait → timeout "NOT verified green" (exit 1) — a delayed
-        # not-green, never a false green. (`stale`/`startup_failure`/
-        # `timed_out` stay in the failed set: they are cancellation-adjacent
-        # but each means a check that LOOKED at the code and could not pass.)
+        # not-green, never a false green. (`startup_failure`/`timed_out` stay
+        # in the failed set: each is a check that genuinely could not pass.
+        # `stale` stays too, but for a different reason: GitHub marks a run
+        # stale when the branch MOVED under it — the run examined the OLD code
+        # and its verdict was voided for the new commit. Keeping it failed is
+        # fail-closed on an invalidated run: this commit was never verdict-ed,
+        # so the honest outcomes are wait or timeout, never a false green.)
         failed = [
             r for r in gating
             if r.get("status") == "completed"
