@@ -2117,13 +2117,13 @@ def stage_verify_ci(root: Path, new_ver: str, dry_run: bool) -> int:
         # superseding made its lanes cancelled) says nothing about THIS
         # release. Fail-safe property: a user cancelling a genuinely failing
         # run yields wait → timeout "NOT verified green" (exit 1) — a delayed
-        # not-green, never a false green. (`startup_failure`/`timed_out` stay
-        # in the failed set: each is a check that genuinely could not pass.
-        # `stale` stays too — GitHub's own docs define it as "marked stale by
-        # GitHub because it took too long" (github/docs,
-        # pull-requests/reference/status-checks.md), i.e. an externally-voided
-        # verdict rather than a judged one; fail-closed is the only honest
-        # reading, and only GitHub may set it — a caller cannot.)
+        # not-green, never a false green. (`startup_failure`/`timed_out`/`stale`
+        # stay in the failed set. For stale the honest claim is narrow: GitHub's
+        # own docs define it as "marked stale by GitHub because it took too
+        # long" (github/docs, pull-requests/reference/status-checks.md) —
+        # whether that is a judged timeout-class failure or a verdict-free
+        # invalidation, it is NOT a success, so this poller must not print
+        # green. No mechanism theory beyond the quote.)
         failed = [
             r for r in gating
             if r.get("status") == "completed"
