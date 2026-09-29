@@ -632,10 +632,13 @@ def install_branch_rules(root: Path) -> int:
         baselined repo it ADDED a non-ratified ruleset (§F NON-EXEMPT) and
         advised DELETING the ratified one — the command was actually run here
         and produced exactly that outcome, which is why the guard exists.
-      * v5.21.1 INVERTED that behavior (re-verified in its source 2026-09-29):
-        it now targets the ratified trio BY NAME and UPDATES it in place
-        (`BASELINE_*_NAME` constants; idempotent, non-destructive, fail-closed
-        on unreadable ruleset state). The hazard is gone upstream.
+      * v5.21.1 INVERTED that behavior (its source states, read 2026-09-29 —
+        structural half grep-verified: 38 `baseline-` occurrences and the
+        `BASELINE_*_NAME` constants; the behavioral half rests on the
+        upstream docstring, not a code trace): it now targets the ratified
+        trio BY NAME and UPDATES it in place, self-described as idempotent,
+        non-destructive, fail-closed on unreadable ruleset state. The hazard
+        is gone upstream per that reading.
 
     The guard remains as a cheap belt-and-suspenders check: on a baselined repo
     it still refuses BEFORE shelling out, so a future CPV regression or a pin
@@ -862,7 +865,10 @@ def run_gate(root: Path) -> int:
         cwd=str(root), timeout=600).returncode
     # Exit codes (verified in cpv_validation_common.py at v5.21.1):
     # 0=pass (WARNING-only runs ALSO exit 0 — EXIT_OK covers "only WARNING"),
-    # 1=CRITICAL, 2=MAJOR, 3=MINOR, 4=NIT (--strict only).
+    # 1=CRITICAL from the validator; note a failed uvx launch also exits 1 and
+    # is indistinguishable here, 2=MAJOR, 3=MINOR, 4=NIT (--strict only).
+    # The < 5 upper bound is unreachable under v5.21.1 (no WARNING exit code
+    # exists); kept as a defensive no-op, matching ci.yml's labeled branch.
     if ve != 0 and ve < 5:
         labels = {1: "CRITICAL", 2: "MAJOR", 3: "MINOR", 4: "NIT"}
         cprint(f"  {RED}BLOCKED: {labels.get(ve, f'exit {ve}')} issues found{NC}")
