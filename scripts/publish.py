@@ -2098,16 +2098,22 @@ def stage_verify_ci(root: Path, new_ver: str, dry_run: bool) -> int:
         unreadable = False
         gating = [r for r in runs if r.get("name") not in CI_VERIFY_IGNORE]
         pending = [r for r in gating if r.get("status") != "completed"]
-        # A `cancelled` conclusion on this commit is a CONCURRENCY-CANCELLED
-        # duplicate run, not a verdict on this release: this repo fires several
-        # workflows per push (CI, Release, Plugin Validation) and each new run
-        # cancels its same-name predecessor, leaving stale cancelled check-runs
-        # beside the live ones. v1.9.0's poller read a cancelled duplicate's
-        # Test=failure as the release's verdict and printed a false "fix forward
-        # and re-release" while the live run was green. Same reasoning as
-        # skipped/neutral: a run that was never allowed to decide says nothing.
-        # (True user cancellations also read as "no verdict", which is the
-        # correct fail-safe reading — the poller then waits or times out.)
+        # A `cancelled` conclusion on this commit is NOT a verdict on this
+        # release. Demonstrated case (v1.9.0, commit 65faafb3): this repo fires
+        # several workflows per push; when the newer CI run superseded the older
+        # one, the older run's own test-gate aggregate step evaluated while its
+        # matrix lanes were already cancelled and correctly exited 1 ("Test
+        # matrix did not pass (result: cancelled)") — leaving a Test=failure
+        # check-run owned by a run whose conclusion is `cancelled`. The v1.9.0
+        # poller read that as the release's verdict and printed a false "fix
+        # forward and re-release" while the live run was green. Same reasoning
+        # as skipped/neutral: a run that was never allowed to decide (or whose
+        # superseding made its lanes cancelled) says nothing about THIS
+        # release. Fail-safe property: a user cancelling a genuinely failing
+        # run yields wait → timeout "NOT verified green" (exit 1) — a delayed
+        # not-green, never a false green. (`stale`/`startup_failure`/
+        # `timed_out` stay in the failed set: they are cancellation-adjacent
+        # but each means a check that LOOKED at the code and could not pass.)
         failed = [
             r for r in gating
             if r.get("status") == "completed"
