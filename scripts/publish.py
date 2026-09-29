@@ -2098,12 +2098,20 @@ def stage_verify_ci(root: Path, new_ver: str, dry_run: bool) -> int:
         unreadable = False
         gating = [r for r in runs if r.get("name") not in CI_VERIFY_IGNORE]
         pending = [r for r in gating if r.get("status") != "completed"]
-        # A conclusion of `skipped`/`neutral` is NOT a failure: a conditional job
-        # that correctly did not run must not be read as a red build.
+        # A `cancelled` conclusion on this commit is a CONCURRENCY-CANCELLED
+        # duplicate run, not a verdict on this release: this repo fires several
+        # workflows per push (CI, Release, Plugin Validation) and each new run
+        # cancels its same-name predecessor, leaving stale cancelled check-runs
+        # beside the live ones. v1.9.0's poller read a cancelled duplicate's
+        # Test=failure as the release's verdict and printed a false "fix forward
+        # and re-release" while the live run was green. Same reasoning as
+        # skipped/neutral: a run that was never allowed to decide says nothing.
+        # (True user cancellations also read as "no verdict", which is the
+        # correct fail-safe reading — the poller then waits or times out.)
         failed = [
             r for r in gating
             if r.get("status") == "completed"
-            and r.get("conclusion") not in ("success", "skipped", "neutral")
+            and r.get("conclusion") not in ("success", "skipped", "neutral", "cancelled")
         ]
         if failed:
             names = ", ".join(f"{r['name']}={r.get('conclusion')}" for r in failed)
