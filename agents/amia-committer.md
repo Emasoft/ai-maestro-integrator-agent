@@ -3,6 +3,7 @@ name: amia-committer
 version: 1.0.0
 description: Creates detailed, searchable git commits with comprehensive WHAT and WHY documentation. Requires AI Maestro installed.
 model: sonnet
+omitClaudeMd: true
 type: specialized
 triggers:
   - Git commits need detailed WHAT/WHY documentation

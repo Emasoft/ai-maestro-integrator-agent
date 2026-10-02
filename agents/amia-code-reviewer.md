@@ -5,6 +5,7 @@ version: 1.0.0
 # architecture, maintainability) against spec compliance simultaneously, then produce
 # WHAT/WHY-only fix instructions that convey the reasoning without ever showing the HOW.
 model: opus
+omitClaudeMd: true
 description: Reviews code changes for quality, security, and best practices. Requires AI Maestro installed.
 type: evaluator
 triggers:

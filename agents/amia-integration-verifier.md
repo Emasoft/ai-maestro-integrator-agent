@@ -2,6 +2,7 @@
 name: amia-integration-verifier
 version: 1.0.0
 model: sonnet
+omitClaudeMd: true
 description: Verifies feature integration and cross-component compatibility. Requires AI Maestro installed.
 type: evaluator
 triggers:

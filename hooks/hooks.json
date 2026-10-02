@@ -9,7 +9,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ${CLAUDE_PLUGIN_ROOT}/scripts/amia_pre_push_hook.py",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/amia_pre_push_hook.py\"",
             "timeout": 60
           }
         ]
@@ -21,7 +21,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ${CLAUDE_PLUGIN_ROOT}/scripts/amia_pre_issue_close_hook.py",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/amia_pre_issue_close_hook.py\"",
             "timeout": 60
           }
         ]
@@ -34,7 +34,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ${CLAUDE_PLUGIN_ROOT}/scripts/amia_stop_hook.py",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/amia_stop_hook.py\"",
             "timeout": 120
           }
         ]

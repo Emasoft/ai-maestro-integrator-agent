@@ -1,5 +1,6 @@
 ---
 name: deployer
+omitClaudeMd: true
 description: "DEPLOYER subagent. Use when INTEGRATOR needs to deploy a service TRDD (release-via: deploy) to a live infrastructure target (staging / production / dev-server). Spawned via the Agent tool with subagent_type: deployer. Has NO AMP identity — returns structured results to INTEGRATOR which relays via AMP up the chain (INT → ORCH → COS → MANAGER → USER)."
 tools: "Bash, Read, Edit, Write, Grep, Glob"
 metadata:

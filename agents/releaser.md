@@ -1,5 +1,6 @@
 ---
 name: releaser
+omitClaudeMd: true
 description: "RELEASER subagent. Use when INTEGRATOR needs to publish a tool / package TRDD (release-via: publish) to a marketplace or registry (npm, pypi, homebrew, cargo, github-release, vscode-marketplace, …). Spawned via the Agent tool with subagent_type: releaser. Has NO AMP identity — returns structured results to INTEGRATOR which relays via AMP up the chain."
 tools: "Bash, Read, Edit, Write, Grep, Glob"
 metadata:

@@ -1,5 +1,6 @@
 ---
 name: amia-pr-evaluator
+omitClaudeMd: true
 version: 1.0.0
 description: Evaluates pull requests for merge readiness and quality standards. Requires AI Maestro installed.
 type: evaluator

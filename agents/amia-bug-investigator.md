@@ -2,6 +2,7 @@
 name: amia-bug-investigator
 version: 1.0.0
 model: sonnet
+omitClaudeMd: true
 description: Investigates and reproduces bugs with systematic debugging approach. Requires AI Maestro installed.
 type: task-agent
 triggers:

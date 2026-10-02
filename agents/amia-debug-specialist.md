@@ -1,6 +1,7 @@
 ---
 name: amia-debug-specialist
 model: sonnet
+omitClaudeMd: true
 description: Diagnoses CI/CD failures, analyzes logs, and identifies root causes. Requires AI Maestro installed.
 version: 1.0.0
 type: task-agent

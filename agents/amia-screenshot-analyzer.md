@@ -2,6 +2,7 @@
 name: amia-screenshot-analyzer
 version: 1.0.0
 model: sonnet
+omitClaudeMd: true
 description: Analyzes screenshots and images on behalf of orchestrator to protect context memory. Requires AI Maestro installed.
 type: local-helper
 triggers:

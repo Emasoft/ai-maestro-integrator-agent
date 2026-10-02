@@ -2,6 +2,7 @@
 name: amia-github-sync
 version: 1.0.0
 model: sonnet
+omitClaudeMd: true
 description: Synchronizes GitHub issues, PRs, and project boards. Requires AI Maestro installed.
 type: local-helper
 auto_skills:

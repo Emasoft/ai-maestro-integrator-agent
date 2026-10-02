@@ -3,6 +3,7 @@ name: amia-test-engineer
 description: Enforces TDD practices, validates test coverage, and maintains test quality. Requires AI Maestro installed.
 version: 1.0.0
 model: sonnet
+omitClaudeMd: true
 type: evaluator
 triggers:
   - TDD compliance verification required

@@ -3,6 +3,7 @@ name: amia-api-coordinator
 description: Handles GitHub API operations including issues, PRs, projects, and threads. Requires AI Maestro installed.
 version: 1.0.0
 model: sonnet
+omitClaudeMd: true
 type: api-handler
 triggers:
   - GitHub API operation required
