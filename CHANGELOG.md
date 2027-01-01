@@ -2,6 +2,47 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.9.1] — 2027-01-01
+
+### Bug Fixes
+
+- CI verifier read a concurrency-cancelled duplicate as the release verdict
+- Align plugin with Claude Code 2.1.258-2.1.287 changelog (2026-09-02 -> 2026-10-02)
+- Correct omitClaudeMd version 2.1.283->2.1.271 and floor shape (ADVERSARIAL-REVIEW round 2)
+- Repin CPV to v5.33.1 at every callsite
+- Untrack .serena/project.yml brought in by the worktree merge
+- Judge release CI by the workflow run that owns each check
+- Name unfinished failures and reject skipped twins in the CI verdict
+
+### Documentation
+
+- Two review preferences — evidence-wording and exit-code ambiguity
+- Fc73aa6 comment tightened to the demonstrated cancellation case
+- Fourth review — correct the stale justification, anchor the Socket decision
+- Fifth review — stale semantics verified first-hand and CORRECTED
+- Sixth review — drop the stale mechanism theory, keep the narrow claim
+- Bump plugin version floor to 2.1.283 (ADVERSARIAL-REVIEW finding)
+- Clear the CPV v5.33.1 path and TOC findings
+- Embed the TOC of each linked reference
+- Track the final reports
+- Punctuation in archived TRDD-dbf53e20 line 85
+- Add TRDD-B9FNA8QY, TRDD-NE3K5UI9, TRDD-UI6DP3CQ for the open work
+
+### Miscellaneous Tasks
+
+- Ignore credential files (janitor TRDD-V4DQJ1NV)
+
+### Merge
+
+- Worktree-rck-9d0f9b (rechecker review fixes) into main
+
+### Rechecker
+
+- Automated review fixes
+
+### Security
+
+- Redact secret-shaped values with the janitor secrets shield
 ## [1.9.0] — 2026-09-29
 
 ### Bug Fixes
