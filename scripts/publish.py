@@ -672,7 +672,7 @@ def install_branch_rules(root: Path) -> int:
             [
                 "uvx",
                 "--from",
-                "git+https://github.com/Emasoft/claude-plugins-validation@v5.21.1",
+                "git+https://github.com/Emasoft/claude-plugins-validation@v5.33.1",
                 "--with",
                 "pyyaml",
                 "cpv-setup-branch-rules",
@@ -859,15 +859,15 @@ def run_gate(root: Path) -> int:
         return 1
     ve = subprocess.run(
         ["uvx", "--from",
-         "git+https://github.com/Emasoft/claude-plugins-validation@v5.21.1",
+         "git+https://github.com/Emasoft/claude-plugins-validation@v5.33.1",
          "--with", "pyyaml",
          "cpv-remote-validate", "plugin", ".", "--strict"],
         cwd=str(root), timeout=600).returncode
-    # Exit codes (verified in cpv_validation_common.py at v5.21.1):
+    # Exit codes (verified in cpv_validation_common.py at v5.33.1):
     # 0=pass (WARNING-only runs ALSO exit 0 — EXIT_OK covers "only WARNING"),
     # 1=CRITICAL from the validator; note a failed uvx launch also exits 1 and
     # is indistinguishable here, 2=MAJOR, 3=MINOR, 4=NIT (--strict only).
-    # The < 5 upper bound is unreachable under v5.21.1 (no WARNING exit code
+    # The < 5 upper bound is unreachable under v5.33.1 (no WARNING exit code
     # exists); kept as a defensive no-op, matching ci.yml's labeled branch.
     if ve != 0 and ve < 5:
         labels = {1: "CRITICAL", 2: "MAJOR", 3: "MINOR", 4: "NIT"}
@@ -1126,7 +1126,7 @@ def stage_validate(root: Path) -> None:
 
     Cornerstone rule: a plugin cannot be pushed unless validation passes
     with 0 issues (WARNING allowed). The validator is ALWAYS fetched from
-    GitHub (git+https://github.com/Emasoft/claude-plugins-validation@v5.21.1)
+    GitHub (git+https://github.com/Emasoft/claude-plugins-validation@v5.33.1)
     via uvx so a local tampered copy cannot weaken the rules. No exceptions.
 
     Order: runs AFTER lint + tests so behavioral regressions fail fast
@@ -1160,6 +1160,13 @@ def stage_validate(root: Path) -> None:
     # new pin — the 3m26s figure above belongs to v5.3.0; the publish run
     # itself will show the real duration.
     #
+    # RE-BASELINED v5.21.1 -> v5.33.1 on 2027-01-01. Under uvx, v5.21.1 aborts
+    # with "integrity manifest mismatch": it expects the whole CPV repo, but a
+    # package install ships only part of it (CPV #243/#261, fixed in v5.33.1).
+    # v5.33.1 is the smallest version with the fix; the env bypass was rejected
+    # because it turns the tamper check off. v5.39.8 adds a bandit-gate rule
+    # that this pipeline does not meet yet.
+    #
     # A pin is a baseline to RE-MEASURE, not a workaround to carry forward. When
     # bumping it, re-run the validate and read the SUMMARY line from a captured
     # file — uvx caches aggressively, so use --refresh or you will measure the
@@ -1172,7 +1179,7 @@ def stage_validate(root: Path) -> None:
     # like a verdict.
     run([
         "uvx", "--from",
-        "git+https://github.com/Emasoft/claude-plugins-validation@v5.21.1",
+        "git+https://github.com/Emasoft/claude-plugins-validation@v5.33.1",
         "--with", "pyyaml",
         "cpv-remote-validate", "plugin", ".", "--strict",
     ], cwd=root, timeout=1200)

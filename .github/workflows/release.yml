@@ -73,7 +73,8 @@ jobs:
           # how v2.137.0's ~30-min "[REPO LINT]" hang reached CI, #148).
           # Re-baselined v2.136.1 -> v5.3.0 on 2026-08-08 (#148/#149 fixed in
           # v2.145.1; tree measures 0/0/0/0 on v5.3.0 in 3m26s cold).
-          uvx --from git+https://github.com/Emasoft/claude-plugins-validation@v5.3.0               --with pyyaml               cpv-remote-validate plugin . --strict               > validation-report.txt 2>&1
+          # Re-baselined v5.3.0 -> v5.33.1 on 2027-01-01, to match publish.py (CPV #243/#261).
+          uvx --from git+https://github.com/Emasoft/claude-plugins-validation@v5.33.1               --with pyyaml               cpv-remote-validate plugin . --strict               > validation-report.txt 2>&1
           exit_code=$?
           set -e
           cat validation-report.txt

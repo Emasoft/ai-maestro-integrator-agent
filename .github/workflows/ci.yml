@@ -153,12 +153,14 @@ jobs:
           # Re-baselined v5.3.0 -> v5.21.1 on 2026-09-29 (pipeline-currency
           # directive; RC-164 doc-path fixes landed first — 0/0/0/0 plus ~66
           # WARNINGs, which --strict passes).
-          uvx --from git+https://github.com/Emasoft/claude-plugins-validation@v5.21.1 \
+          # Re-baselined v5.21.1 -> v5.33.1 on 2027-01-01: same rules as the local
+          # gate in publish.py, where v5.21.1 no longer runs under uvx (CPV #243/#261).
+          uvx --from git+https://github.com/Emasoft/claude-plugins-validation@v5.33.1 \
               --with pyyaml \
               cpv-remote-validate plugin . --strict
           exit_code=$?
           set -e
-          # v5.21.1 exit scheme (verified in cpv_validation_common.py): 0=pass
+          # v5.33.1 exit scheme (verified in cpv_validation_common.py): 0=pass
           # (WARNING-only runs ALSO exit 0), 1=CRITICAL, 2=MAJOR, 3=MINOR,
           # 4=NIT. The >=5 branch is kept as a defensive no-op for any future
           # scheme that reintroduces a WARNING exit.
