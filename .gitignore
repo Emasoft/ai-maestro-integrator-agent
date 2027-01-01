@@ -85,3 +85,8 @@ rck-*-merge-pending.md
 
 # ai-maestro-janitor runtime state (heartbeat/detector state + logs; regenerated, never published)
 .janitor/
+# >>> ai-maestro-janitor: credential ignore rules (TRDD-V4DQJ1NV) >>>
+id_rsa*
+*.pem
+*.key
+# <<< ai-maestro-janitor: credential ignore rules (TRDD-V4DQJ1NV) <<<
