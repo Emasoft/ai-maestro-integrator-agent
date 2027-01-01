@@ -82,7 +82,7 @@ directory (ephemeral; re-fetch the URL if needed).
 | 2.1.139 | New `continueOnBlock` config for `PostToolUse` | N/A — we have no PostToolUse hooks |
 | 2.1.139 | Hooks now run without terminal access — writes to terminal will not corrupt prompts | Defensive — audit scripts for stdout printing |
 | 2.1.139 | MCP stdio servers receive `CLAUDE_PROJECT_DIR`; plugin configs can reference `${CLAUDE_PROJECT_DIR}` | Document |
-| 2.1.133 | Hooks receive `effort.level` via JSON and `$CLAUDE_EFFORT` env var; Bash tool commands also see `$CLAUDE_EFFORT` | Scripts can adapt verbosity to effort level |
+| 2.1.133 | Hooks receive `effort.level` via JSON and `$CLAUDE_EFFORT` env var. Bash tool commands also see `$CLAUDE_EFFORT` | Scripts can adapt verbosity to effort level |
 | 2.1.132 | `CLAUDE_CODE_SESSION_ID` available in Bash subprocesses, matching the `session_id` passed to hooks | Use it to correlate hook output across the session |
 | 2.1.119 | `PostToolUse` / `PostToolUseFailure` inputs now include `duration_ms` | N/A — no PostToolUse hooks |
 | 2.1.118 | Hooks can invoke MCP tools directly via `type: "mcp_tool"` | Not yet useful for AMIA |
