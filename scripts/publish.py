@@ -2091,65 +2091,33 @@ def stage_verify_ci(root: Path, new_ver: str, dry_run: bool) -> int:
     cprint(f"  {slug}@{sha[:8]} — polling (up to {CI_VERIFY_TIMEOUT_SEC // 60} min)")
 
     deadline = time.monotonic() + CI_VERIFY_TIMEOUT_SEC
-    unreadable = False
     while True:
         runs = _ci_check_runs(slug, sha)
-        if runs is None:
+        suites = _ci_check_suites(slug, sha)
+        if runs is None or suites is None:
             # Keep polling rather than returning: right after a push the commit
             # may not have registered checks yet, and a transient API failure is
             # not evidence of anything. Crucially this does NOT return 0 — an
             # unreadable list must never produce a green verdict (same fail-closed
             # rule as the branch-rules guard). If it is still unreadable at the
             # deadline the timeout branch reports NOT-verified and exits non-zero.
-            unreadable = True
             if time.monotonic() >= deadline:
                 cprint(f"  {YELLOW}Could not read check-runs before the deadline. "
                        f"NOT verified green — check CI manually.{NC}")
                 return 1
             time.sleep(CI_VERIFY_POLL_SEC)
             continue
-        unreadable = False
-        gating = [r for r in runs if r.get("name") not in CI_VERIFY_IGNORE]
-        pending = [r for r in gating if r.get("status") != "completed"]
-        # A `cancelled` conclusion on this commit is NOT a verdict on this
-        # release. Demonstrated case (v1.9.0, commit 65faafb3): this repo fires
-        # several workflows per push; when the newer CI run superseded the older
-        # one, the older run's own test-gate aggregate step evaluated while its
-        # matrix lanes were already cancelled and correctly exited 1 ("Test
-        # matrix did not pass (result: cancelled)") — leaving a Test=failure
-        # check-run owned by a run whose conclusion is `cancelled`. The v1.9.0
-        # poller read that as the release's verdict and printed a false "fix
-        # forward and re-release" while the live run was green. Same reasoning
-        # as skipped/neutral: a run that was never allowed to decide (or whose
-        # superseding made its lanes cancelled) says nothing about THIS
-        # release. Fail-safe property: a user cancelling a genuinely failing
-        # run yields wait → timeout "NOT verified green" (exit 1) — a delayed
-        # not-green, never a false green. (`startup_failure`/`timed_out`/`stale`
-        # stay in the failed set. For stale the honest claim is narrow: GitHub's
-        # own docs define it as "marked stale by GitHub because it took too
-        # long" (github/docs, pull-requests/reference/status-checks.md) —
-        # whether that is a judged timeout-class failure or a verdict-free
-        # invalidation, it is NOT a success, so this poller must not print
-        # green. No mechanism theory beyond the quote.)
-        failed = [
-            r for r in gating
-            if r.get("status") == "completed"
-            and r.get("conclusion") not in ("success", "skipped", "neutral", "cancelled")
-        ]
-        if failed:
-            names = ", ".join(f"{r['name']}={r.get('conclusion')}" for r in failed)
-            cprint(f"  {RED}CI FAILED on the released commit: {names}{NC}")
+        verdict, names = _judge_check_runs(runs, suites)
+        if verdict == "failed":
+            cprint(f"  {RED}CI FAILED on the released commit: {', '.join(names)}{NC}")
             cprint(f"  {RED}v{new_ver} is already published — fix forward and re-release.{NC}")
             return 1
-        if gating and not pending:
-            cprint(f"  {GREEN}CI green on {sha[:8]} ({len(gating)} checks).{NC}")
+        if verdict == "green":
+            cprint(f"  {GREEN}CI green on {sha[:8]} ({len(names)} checks).{NC}")
             return 0
         if time.monotonic() >= deadline:
             # Timing out is NOT proof of success — say so rather than implying green.
-            if unreadable:
-                waiting = "check-runs unreadable"
-            else:
-                waiting = ", ".join(r["name"] for r in pending) or "no checks reported yet"
+            waiting = ", ".join(names) or "no checks reported yet"
             cprint(f"  {YELLOW}Timed out waiting for CI ({waiting}). NOT verified green.{NC}")
             return 1
         time.sleep(CI_VERIFY_POLL_SEC)
@@ -2169,8 +2137,8 @@ def _ci_check_runs(slug: str, sha: str) -> list[dict] | None:
     """
     try:
         r = gh_with_retry(
-            ["gh", "api", f"repos/{slug}/commits/{sha}/check-runs",
-             "--jq", ".check_runs[] | {name, status, conclusion}"],
+            ["gh", "api", "--paginate", f"repos/{slug}/commits/{sha}/check-runs?per_page=100",
+             "--jq", ".check_runs[] | {name, status, conclusion, suite: .check_suite.id}"],
             check=False, capture_output=True,
         )
     except (OSError, subprocess.SubprocessError):
@@ -2187,6 +2155,76 @@ def _ci_check_runs(slug: str, sha: str) -> list[dict] | None:
         except json.JSONDecodeError:
             return None
     return out
+
+
+def _ci_check_suites(slug: str, sha: str) -> dict[int, dict] | None:
+    """Check-suites for `sha` keyed by id, or None when they could not be read.
+
+    None (not {}) on failure: without the suites a cancelled run cannot be told
+    from a live one, so the caller must keep polling instead of judging.
+    """
+    try:
+        r = gh_with_retry(
+            ["gh", "api", "--paginate", f"repos/{slug}/commits/{sha}/check-suites?per_page=100",
+             "--jq", ".check_suites[] | {id, status, conclusion}"],
+            check=False, capture_output=True,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if getattr(r, "returncode", 1) != 0:
+        return None
+    out: dict[int, dict] = {}
+    for line in (r.stdout or "").splitlines():
+        if not line.strip():
+            continue
+        try:
+            suite = json.loads(line)
+        except json.JSONDecodeError:
+            return None
+        out[suite["id"]] = suite
+    return out
+
+
+def _judge_check_runs(runs: list[dict], suites: dict[int, dict]) -> tuple[str, list[str]]:
+    """Judge the gating check-runs: ("failed" | "green" | "waiting", names).
+
+    A check-run counts only if neither it nor the suite that owns it was
+    cancelled. This repo fires several workflows per push and a newer CI run
+    cancels the older one, whose aggregate `Test` job then still reports
+    `failure` (v1.9.0, commit 65faafb3). Looking only at the conclusion of the
+    check-run itself reads that leftover as a red release.
+
+    Two rules keep that from hiding a real problem:
+      * a cancelled check must also have a live run of the same name, else the
+        verdict stays "waiting" and the caller times out as NOT verified;
+      * a result is final only once its suite has completed: until then the suite
+        may still be cancelled, or register a further job such as `Test`.
+
+    Suites that own no check-run are never waited for: third-party apps leave
+    theirs `queued` forever.
+    """
+    gating = [r for r in runs if r.get("name") not in CI_VERIFY_IGNORE]
+    live: list[dict] = []
+    cancelled: set[str] = set()
+    for r in gating:
+        suite = suites.get(r["suite"], {})
+        if "cancelled" in (r.get("conclusion"), suite.get("conclusion")):
+            cancelled.add(r["name"])
+        else:
+            live.append(r)
+    failed: list[str] = []
+    waiting = [f"{n}=cancelled" for n in sorted(cancelled - {r["name"] for r in live})]
+    for r in live:
+        suite_done = suites.get(r["suite"], {}).get("status", "completed") == "completed"
+        if r.get("status") != "completed" or not suite_done:
+            waiting.append(r["name"])
+        elif r.get("conclusion") not in ("success", "skipped", "neutral"):
+            failed.append(f"{r['name']}={r.get('conclusion')}")
+    if failed:
+        return "failed", failed
+    if waiting or not live:
+        return "waiting", waiting
+    return "green", [r["name"] for r in live]
 
 
 if __name__ == "__main__":

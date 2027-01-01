@@ -148,7 +148,73 @@ def check_dry_run_does_not_poll() -> str:
     return "PASS"
 
 
+# The v1.9.0 release commit: a superseded CI run left `Test=failure` in a cancelled
+# suite while the live run was green, and the old poller called the release red.
+SUPERSEDED_SHA = "65faafb3f75c56483d0d05f28e996a29c096e011"
+
+LIVE, OLD, QUEUED = 1, 2, 3
+SUITES = {
+    LIVE: {"id": LIVE, "status": "completed", "conclusion": "success"},
+    OLD: {"id": OLD, "status": "completed", "conclusion": "cancelled"},
+    # Third-party apps leave suites like this one queued forever, with no check-run.
+    QUEUED: {"id": QUEUED, "status": "queued", "conclusion": None},
+}
+
+
+def _check_run(name: str, conclusion: str | None, suite: int = LIVE, status: str = "completed") -> dict:
+    return {"name": name, "status": status, "conclusion": conclusion, "suite": suite}
+
+
+def check_superseded_release_is_green() -> str:
+    """The real v1.9.0 commit verifies green despite its cancelled duplicate run."""
+    if not _gh_usable():
+        return f"SKIP: {SKIP_REASON}"
+    rc, out = _run_stage(SUPERSEDED_SHA)
+    if rc != 0 or "CI green" not in out:
+        return f"FAIL: returned {rc}: {out.strip()[:180]}"
+    return "PASS"
+
+
+def check_verdicts() -> str:
+    """Each combination of check-run and owning suite gets the right verdict."""
+    running = {**SUITES, LIVE: {"id": LIVE, "status": "in_progress", "conclusion": None}}
+    ok = _check_run("Test", "success")
+    cases = {
+        "leftover failure in a cancelled suite": ([ok, _check_run("Test", "failure", OLD)], SUITES, "green"),
+        "failure in the live suite": ([_check_run("Test", "failure")], SUITES, "failed"),
+        "live failure beside a cancelled success": (
+            [_check_run("Test", "failure"), _check_run("Test", "success", OLD)], SUITES, "failed"),
+        "timed out": ([_check_run("Test", "timed_out")], SUITES, "failed"),
+        "stale": ([_check_run("Test", "stale")], SUITES, "failed"),
+        "everything cancelled": ([_check_run("Test", "cancelled", OLD)], SUITES, "waiting"),
+        "one cancelled check without a live twin": ([ok, _check_run("Lint", "cancelled")], SUITES, "waiting"),
+        "check still running": ([ok, _check_run("Lint", None, status="in_progress")], SUITES, "waiting"),
+        "suite still running": ([ok], running, "waiting"),
+        "failure while the suite is running": ([_check_run("Test", "failure")], running, "waiting"),
+        "no checks yet": ([], SUITES, "waiting"),
+        "only push-only jobs": ([_check_run("release", "success")], SUITES, "waiting"),
+        "skipped beside success": ([ok, _check_run("Commitlint", "skipped")], SUITES, "green"),
+    }
+    bad = []
+    for label, (runs, suites, want) in cases.items():
+        got = publish._judge_check_runs(runs, suites)[0]
+        if got != want:
+            bad.append(f"{label}: wanted {want}, got {got}")
+    return f"FAIL: {'; '.join(bad)}" if bad else "PASS"
+
+
+def check_unreadable_suites_return_none() -> str:
+    """Unreadable check-suites yield None, so the caller polls instead of judging."""
+    if not _gh_usable():
+        return f"SKIP: {SKIP_REASON}"
+    got = publish._ci_check_suites("Emasoft/this-repo-does-not-exist-amia-ci-test", UNKNOWN_SHA)
+    return "PASS" if got is None else f"FAIL: returned {got!r} instead of None"
+
+
 CHECKS = [
+    "check_verdicts",
+    "check_superseded_release_is_green",
+    "check_unreadable_suites_return_none",
     "check_push_only_jobs_are_not_gates",
     "check_dry_run_does_not_poll",
     "check_green_commit_verifies",
