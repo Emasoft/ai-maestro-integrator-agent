@@ -139,6 +139,13 @@ This skill contains:
   - 8. Review Checklist
 
 - [report-templates](../skills/amia-code-review-patterns/references/report-templates.md) — Report templates overview
+  - Report ID Conventions
+  - Common Data Sources
+  - Progress Tracking Reports
+  - Code Quality Reports
+  - Test Execution Reports
+  - Task Completion Reports
+  - Summary and Integration Reports
   - Progress Report Template
     - Executive Summary format
     - Metrics Overview section

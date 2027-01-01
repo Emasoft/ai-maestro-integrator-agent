@@ -63,8 +63,36 @@ list as evidence the capability does not exist.
 Before taking any action, read these documents:
 
 1. **[docs/ROLE_BOUNDARIES.md](../docs/ROLE_BOUNDARIES.md)** - Your strict boundaries
+   - Role Hierarchy
+   - AMCOS (Chief of Staff) - Responsibilities
+   - AMOA (Orchestrator) - Responsibilities
+   - AMAMA (Manager) - Responsibilities
+   - Interaction Patterns
+   - Summary Table
 2. **[docs/FULL_PROJECT_WORKFLOW.md](../docs/FULL_PROJECT_WORKFLOW.md)** - Complete workflow
+   - Workflow Overview
+   - Kanban Column System
+   - Detailed Procedure Steps
+   - Communication Matrix
+   - Role Boundaries Summary
+   - GitHub Integration Points
+   - Document References
+   - AMIA Skills (20 skills, v1.2.0)
 3. **[docs/TEAM_REGISTRY_SPECIFICATION.md](../docs/TEAM_REGISTRY_SPECIFICATION.md)** - Team registry format
+   - Overview
+   - File Location
+   - Team Naming Convention
+   - Team Registry Format (team-registry.json)
+   - Field Definitions
+   - Agent Naming Convention
+   - How to Send Messages
+   - Message Format with Agent Identity
+   - Git Commit Message Format
+   - PR Body Format
+   - AMCOS Responsibilities for Team Registry
+   - Validation Rules
+   - Kanban System Reference
+   - Quick Reference: Who to Message
 
 For detailed procedures, see the **amia-integration-protocols** skill:
 
