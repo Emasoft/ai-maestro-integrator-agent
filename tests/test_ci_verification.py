@@ -24,7 +24,7 @@ inversion the branch-rules guard was written to avoid two commits earlier.
 
 Two INDEPENDENT mechanisms enforce that, which the falsification made visible: the
 `runs is None` branch keeps polling and exits 1 at the deadline, AND the green branch
-requires `gating` to be non-empty, so even a bare `[]` cannot report green. Injecting
+requires at least one live check, so even a bare `[]` cannot report green. Injecting
 `[] on failure` — the dangerous shape — therefore leaves these checks passing. That is
 defence in depth, not a decorative test: injecting a read that WRONGLY reports success
 (the only shape that reaches a false green) does make `check_unreadable_fails_closed`
@@ -127,7 +127,7 @@ def check_unreadable_fails_closed() -> str:
 def check_unreadable_read_returns_none() -> str:
     """An unreadable check-run list yields None — never [] read as 'nothing failed'."""
     # Pins the contract at the function level, independently of the stage's own
-    # second guard (`gating` must be non-empty). Both must survive a refactor.
+    # second guard (no live check means "waiting"). Both must survive a refactor.
     if not _gh_usable():
         return f"SKIP: {SKIP_REASON}"
     got = publish._ci_check_runs("Emasoft/this-repo-does-not-exist-amia-ci-test", UNKNOWN_SHA)
@@ -194,14 +194,22 @@ def check_verdicts() -> str:
         "no checks yet": ([], SUITES, "waiting"),
         "only push-only jobs": ([_check_run("release", "success")], SUITES, "waiting"),
         "skipped beside success": ([ok, _check_run("Commitlint", "skipped")], SUITES, "green"),
+        "cancelled check whose only twin was skipped": (
+            [ok, _check_run("Lint", "cancelled", OLD), _check_run("Lint", "skipped")], SUITES, "waiting"),
+        "skipped in both the cancelled and the live run": (
+            [ok, _check_run("Commitlint", "skipped", OLD), _check_run("Commitlint", "skipped")], SUITES, "green"),
+        "suite missing from the API answer": ([_check_run("Test", "success", 99)], SUITES, "waiting"),
     }
     bad = []
     for label, (runs, suites, want) in cases.items():
         got = publish._judge_check_runs(runs, suites)[0]
         if got != want:
             bad.append(f"{label}: wanted {want}, got {got}")
+    # The timeout message prints these names, so a failure must stay visible in it.
+    names = publish._judge_check_runs([_check_run("Test", "failure")], running)[1]
+    if names != ["Test=failure"]:
+        bad.append(f"unfinished failure is not named: {names}")
     return f"FAIL: {'; '.join(bad)}" if bad else "PASS"
-
 
 def check_unreadable_suites_return_none() -> str:
     """Unreadable check-suites yield None, so the caller polls instead of judging."""

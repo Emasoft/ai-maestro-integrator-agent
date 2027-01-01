@@ -2195,8 +2195,9 @@ def _judge_check_runs(runs: list[dict], suites: dict[int, dict]) -> tuple[str, l
     check-run itself reads that leftover as a red release.
 
     Two rules keep that from hiding a real problem:
-      * a cancelled check must also have a live run of the same name, else the
-        verdict stays "waiting" and the caller times out as NOT verified;
+      * a cancelled check must also have a live run of the same name that was not
+        skipped, else the verdict stays "waiting" and the caller times out as NOT
+        verified;
       * a result is final only once its suite has completed: until then the suite
         may still be cancelled, or register a further job such as `Test`.
 
@@ -2208,18 +2209,21 @@ def _judge_check_runs(runs: list[dict], suites: dict[int, dict]) -> tuple[str, l
     cancelled: set[str] = set()
     for r in gating:
         suite = suites.get(r["suite"], {})
-        if "cancelled" in (r.get("conclusion"), suite.get("conclusion")):
-            cancelled.add(r["name"])
-        else:
+        if "cancelled" not in (r.get("conclusion"), suite.get("conclusion")):
             live.append(r)
+        elif r.get("conclusion") != "skipped":
+            cancelled.add(r["name"])
     failed: list[str] = []
-    waiting = [f"{n}=cancelled" for n in sorted(cancelled - {r["name"] for r in live})]
+    decided = {r["name"] for r in live if r.get("conclusion") != "skipped"}
+    waiting = [f"{n}=cancelled" for n in sorted(cancelled - decided)]
     for r in live:
-        suite_done = suites.get(r["suite"], {}).get("status", "completed") == "completed"
+        label = f"{r['name']}={r.get('conclusion') or r.get('status')}"
+        # An unknown suite (absent from the API answer) counts as unfinished.
+        suite_done = suites.get(r["suite"], {}).get("status") == "completed"
         if r.get("status") != "completed" or not suite_done:
-            waiting.append(r["name"])
+            waiting.append(label)
         elif r.get("conclusion") not in ("success", "skipped", "neutral"):
-            failed.append(f"{r['name']}={r.get('conclusion')}")
+            failed.append(label)
     if failed:
         return "failed", failed
     if waiting or not live:
