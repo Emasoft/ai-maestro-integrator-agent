@@ -110,7 +110,7 @@ def test_authenticate_user_with_valid_credentials():
     """
     # Arrange
     username = "testuser"
-    password = "validpassword"
+    password = "[REDACTED-BY-SECRET-SHIELD. Type: assignment. ID: 510b564d-f4f7-488d-b597-fae8410e0b1c]"
 
     # Act
     result = authenticate_user(username, password)

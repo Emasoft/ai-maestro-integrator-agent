@@ -188,8 +188,8 @@ password_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt())
 
 ```python
 # WRONG: Hardcoded secrets
-API_KEY = "sk_live_1234567890abcdef"
-DATABASE_URL = "postgresql://admin:password123@localhost/db"
+API_KEY = "[REDACTED-BY-SECRET-SHIELD. Type: stripe-key. ID: dd7e2bb7-3df4-4395-ae0e-17cc7b43eadc]"
+DATABASE_URL = "postgresql://admin:[REDACTED-BY-SECRET-SHIELD. Type: url-password. ID: 9c9070ed-38cd-45d5-94d5-3511b318de83]@localhost/db"
 
 # CORRECT: Environment variables
 import os

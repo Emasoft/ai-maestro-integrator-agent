@@ -111,7 +111,7 @@ if not safe_path.startswith(os.path.realpath(BASE_DIR)):
 
 ```python
 # WRONG
-API_KEY = "sk-1234567890abcdef"
+API_KEY = "[REDACTED-BY-SECRET-SHIELD. Type: assignment. ID: 3f885715-5095-4ea9-aec9-35cf97ebd72e]"
 DATABASE_URL = "postgres://user:password@host/db"
 ```
 

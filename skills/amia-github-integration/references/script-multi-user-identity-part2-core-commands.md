@@ -45,7 +45,7 @@ Setting up identity: secondary
   SSH config updated.
 
   Public key (add to GitHub):
-  ssh-ed25519 AAAAC3NzaC1lZDI1... user@example.com
+  ssh-ed25519 [REDACTED-BY-SECRET-SHIELD. Type: ssh-public-key. ID: cd559a2b-d3b3-4ec2-84ed-d9da70bfb2d0]... user@example.com
 
   Next steps:
   1. Copy the public key above

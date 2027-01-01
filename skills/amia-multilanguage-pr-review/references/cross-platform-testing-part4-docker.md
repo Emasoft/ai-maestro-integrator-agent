@@ -78,7 +78,7 @@ jobs:
       - name: Run tests
         run: pytest
         env:
-          DATABASE_URL: postgres://postgres:postgres@postgres:5432/test
+          DATABASE_URL: postgres://postgres:[REDACTED-BY-SECRET-SHIELD. Type: url-password. ID: a745c786-a5f3-4b72-a5c1-857713eb8e1e]@postgres:5432/test
 ```
 
 ### Multi-Architecture Builds
@@ -134,7 +134,7 @@ services:
       - db
       - redis
     environment:
-      DATABASE_URL: postgres://postgres:postgres@db:5432/test
+      DATABASE_URL: postgres://postgres:[REDACTED-BY-SECRET-SHIELD. Type: url-password. ID: a745c786-a5f3-4b72-a5c1-857713eb8e1e]@db:5432/test
       REDIS_URL: redis://redis:6379
     command: pytest
 
