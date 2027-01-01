@@ -78,8 +78,18 @@ llm_externalizer_output/
 .rechecker/
 rck-*-merge-pending.md
 
-# Agent reports (private)
-/reports/
+# Agent reports: reports/ is tracked and holds final reports only, sanitized before
+# each commit (sanitize-reports). Raw tool output and machine state stay out.
+/reports/**/*.txt
+/reports/janitor-memory-subconscious-agent/
+/reports/phase2/20260818_203822+0200-ai-review-k-l-j.md
+# These quote attack patterns or describe flaws in shipped code, so they are not public.
+/reports/plugin-devitalizer/20260611_125553+0200-devitalize-m13.md
+/reports/cpv-extract/20260619_063330+0200-worktree-extract.md
+/reports/cpv-extract/20260619_064728+0200-review-quality-extract.md
+/reports/cpv-extract/20260619_064843+0200-github-extract.md
+/reports/legacy-specs-2026-03/verification-requirements.md
+/reports/audit-20260302/
 /reports_dev/
 /scripts_dev/
 
