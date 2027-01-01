@@ -80,7 +80,7 @@ The registry file is located at:
 **Example paths:**
 
 - `/home/user/myproject/design/worktrees/ports.json`
-- `/Users/developer/repos/api-service/design/worktrees/ports.json`
+- `/Users/<user>/repos/api-service/design/worktrees/ports.json`
 
 ### Full Registry Schema
 

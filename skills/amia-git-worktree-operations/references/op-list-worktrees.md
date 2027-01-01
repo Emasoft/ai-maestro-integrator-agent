@@ -147,7 +147,7 @@ echo "Total worktrees: $WORKTREE_COUNT"
 {
   "worktrees": [
     {
-      "path": "/Users/dev/project",
+      "path": "<repository-root>",
       "commit": "abc1234",
       "branch": "main",
       "is_main": true,

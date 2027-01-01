@@ -7,6 +7,19 @@ This document describes the complete workflow for how the Emasoft agent system h
 
 ---
 
+## Table of Contents
+
+- [Workflow Overview](#workflow-overview)
+- [Kanban Column System](#kanban-column-system)
+- [Detailed Procedure Steps](#detailed-procedure-steps)
+- [Communication Matrix](#communication-matrix)
+- [Role Boundaries Summary](#role-boundaries-summary)
+- [GitHub Integration Points](#github-integration-points)
+- [Document References](#document-references)
+- [AMIA Skills (20 skills, v1.2.0)](#amia-skills-20-skills-v120)
+
+---
+
 ## Workflow Overview
 
 ```

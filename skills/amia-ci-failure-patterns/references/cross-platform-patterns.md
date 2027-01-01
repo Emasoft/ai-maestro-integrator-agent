@@ -31,7 +31,7 @@ Windows uses multiple environment variables for temp paths:
 
 | Variable | Typical Value | Notes |
 |----------|---------------|-------|
-| `$env:TEMP` | `C:\Users\runner\AppData\Local\Temp` | User temp directory |
+| `$env:TEMP` | `%LOCALAPPDATA%\Temp` | User temp directory |
 | `$env:TMP` | Same as TEMP | Alternative variable |
 | `$env:RUNNER_TEMP` | `D:\a\_temp` | GitHub Actions specific |
 

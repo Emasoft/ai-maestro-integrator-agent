@@ -4,6 +4,17 @@
 
 ---
 
+## Table of Contents
+
+- [Role Hierarchy](#role-hierarchy)
+- [AMCOS (Chief of Staff) - Responsibilities](#amcos-chief-of-staff---responsibilities)
+- [AMOA (Orchestrator) - Responsibilities](#amoa-orchestrator---responsibilities)
+- [AMAMA (Manager) - Responsibilities](#amama-manager---responsibilities)
+- [Interaction Patterns](#interaction-patterns)
+- [Summary Table](#summary-table)
+
+---
+
 ## Role Hierarchy
 
 ```

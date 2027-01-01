@@ -169,7 +169,7 @@ EOF
 ```json
 {
   "worktree_path": "/tmp/worktrees/pr-123",
-  "main_repo": "/Users/dev/project",
+  "main_repo": "<repository-root>",
   "isolation_status": "ISOLATED",
   "main_repo_clean": true,
   "conflicts_found": false,

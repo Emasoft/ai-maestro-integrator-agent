@@ -7,6 +7,25 @@ This document specifies the format and location of team registries, agent contac
 
 ---
 
+## Table of Contents
+
+- [Overview](#overview)
+- [File Location](#file-location)
+- [Team Naming Convention](#team-naming-convention)
+- [Team Registry Format (team-registry.json)](#team-registry-format-team-registryjson)
+- [Field Definitions](#field-definitions)
+- [Agent Naming Convention](#agent-naming-convention)
+- [How to Send Messages](#how-to-send-messages)
+- [Message Format with Agent Identity](#message-format-with-agent-identity)
+- [Git Commit Message Format](#git-commit-message-format)
+- [PR Body Format](#pr-body-format)
+- [AMCOS Responsibilities for Team Registry](#amcos-responsibilities-for-team-registry)
+- [Validation Rules](#validation-rules)
+- [Kanban System Reference](#kanban-system-reference)
+- [Quick Reference: Who to Message](#quick-reference-who-to-message)
+
+---
+
 ## Overview
 
 Every project team maintains a **Team Registry** file that contains:

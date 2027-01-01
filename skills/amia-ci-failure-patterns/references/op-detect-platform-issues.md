@@ -166,8 +166,8 @@ Address issues in this order:
 ```python
 # DETECTED
 path = "/tmp/output.txt"
-path = "C:\\Users\\build\\cache"
-path = "/home/runner/work"
+path = "C:\\Users\\<user>\\cache"
+path = "/home/<user>/work"
 
 # RECOMMENDED
 import tempfile
